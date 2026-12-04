@@ -3,7 +3,8 @@
  * GET  /api/share?id=…            → 공유 내용 (로그인 없음, 읽기 전용, 캐시 안 함)
  * POST /api/share {payload}        → 새 공유: { id, key }
  * POST /api/share {id, key, payload} → 업데이트 (키가 맞아야)
- * POST /api/share {id, key, stop: true} → 공유 중지(삭제)
+ * POST /api/share {id, key, stop: true} → 공유 중지(삭제, 도면 이미지도)
+ * 도면 이미지는 /api/share/plot (공유 내용을 올린 뒤 따로)
  */
 import { z } from "zod";
 import { SHARE_MAX_BYTES, SharePayloadSchema } from "@/model/share";
@@ -73,10 +74,17 @@ async function postShare(request: Request) {
   if (!rec) return json({ error: "공유가 없거나 중지되었습니다." }, 404);
   if (!body.key || !keyMatches(body.key, rec.keyHash)) return json({ error: "이 공유를 바꿀 권한이 없습니다." }, 403);
   if (body.stop) {
+    if (rec.plotImage) await store.removeImage(body.id, rec.plotImage);
     await store.remove(body.id);
     return json({ stopped: true });
   }
   if (!body.payload) return json({ error: "공유 내용이 없습니다." }, 400);
-  await store.write(body.id, { keyHash: rec.keyHash, payload: body.payload });
+  // 도면을 빼거나 바꿨으면 올라 있던 이미지는 지운다 (빼기로 한 도면이 서버에 남지 않게)
+  let plotImage = rec.plotImage;
+  if (plotImage && body.payload.plotImage !== plotImage) {
+    await store.removeImage(body.id, plotImage);
+    plotImage = undefined;
+  }
+  await store.write(body.id, { keyHash: rec.keyHash, payload: body.payload, ...(plotImage ? { plotImage } : {}) });
   return json({ id: body.id });
 }

@@ -3,7 +3,8 @@
  * - Vercel Blob이 연결되어 있으면(BLOB_READ_WRITE_TOKEN 또는 BLOB_STORE_ID) 비공개 blob `shares/<id>.json`
  * - 개발·시험용: ONEPATCH_SHARE_DIR 폴더에 파일로
  * - 둘 다 없으면 "연결 안 됨"
- * 레코드 = { keyHash, payload }. 업데이트 키는 해시만 둔다(원래 키는 감독님 브라우저와 전체 백업에만).
+ * 레코드 = { keyHash, payload, plotImage? }. 업데이트 키는 해시만 둔다(원래 키는 감독님 브라우저와 전체 백업에만).
+ * 도면 이미지는 따로 `shares/<id>-plot-<해시>` (공유 내용 크기 한도와 분리, 바뀔 때만 올림). 레코드의 plotImage가 지금 올라 있는 것.
  */
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -14,12 +15,27 @@ import type { SharePayload } from "@/model/share";
 export interface ShareRecord {
   keyHash: string;
   payload: SharePayload;
+  /** 올라 있는 도면 이미지의 해시 */
+  plotImage?: string;
 }
 
-interface Backend {
+export interface Backend {
   read(id: string): Promise<ShareRecord | null>;
   write(id: string, rec: ShareRecord): Promise<void>;
   remove(id: string): Promise<void>;
+  readImage(id: string, hash: string): Promise<Uint8Array | null>;
+  writeImage(id: string, hash: string, bytes: Uint8Array, type: string): Promise<void>;
+  removeImage(id: string, hash: string): Promise<void>;
+}
+
+const imagePath = (id: string, hash: string) => `${id}-plot-${hash}`;
+
+/** 도면 이미지 형식: 바이트 머리로 판단 (이 셋만 받고 내보낸다) */
+export function imageType(b: Uint8Array): string | null {
+  if (b.length > 12 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length > 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "image/webp";
+  return null;
 }
 
 /**
@@ -68,6 +84,24 @@ const blobBackend: Backend = {
   async remove(id) {
     await del(`shares/${id}.json`);
   },
+  async readImage(id, hash) {
+    const r = await withAccess((a) => get(`shares/${imagePath(id, hash)}`, { access: a }));
+    if (!r || r.statusCode !== 200) return null;
+    return new Uint8Array(await new Response(r.stream).arrayBuffer());
+  },
+  async writeImage(id, hash, bytes, type) {
+    await withAccess((a) =>
+      put(`shares/${imagePath(id, hash)}`, Buffer.from(bytes), {
+        access: a,
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: type,
+      }),
+    );
+  },
+  async removeImage(id, hash) {
+    await del(`shares/${imagePath(id, hash)}`);
+  },
 };
 
 function fileBackend(dir: string): Backend {
@@ -86,6 +120,20 @@ function fileBackend(dir: string): Backend {
     },
     async remove(id) {
       await rm(path(id), { force: true });
+    },
+    async readImage(id, hash) {
+      try {
+        return new Uint8Array(await readFile(join(dir, imagePath(id, hash))));
+      } catch {
+        return null;
+      }
+    },
+    async writeImage(id, hash, bytes) {
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, imagePath(id, hash)), bytes);
+    },
+    async removeImage(id, hash) {
+      await rm(join(dir, imagePath(id, hash)), { force: true });
     },
   };
 }

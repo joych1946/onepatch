@@ -11,6 +11,7 @@ import { useSearchParams } from "next/navigation";
 import type { SharePayload, ShareRow } from "@/model/share";
 import { ROLE_INPUT_FIELDS, ROLE_OUTPUT_FIELDS, SHARE_ROLES, type ShareRole } from "@/model/shareRoles";
 import { COLOR_SWATCH } from "@/model/labels";
+import PlotViewer from "./plot/PlotViewer";
 
 const ROLE_KEY = "onepatch.crewRole";
 const cacheKey = (id: string) => `onepatch.share.${id}`;
@@ -145,13 +146,13 @@ export default function CrewView() {
         )}
       </header>
 
-      <Body payload={p} role={role} onlyChanged={onlyChanged} />
+      <Body payload={p} role={role} onlyChanged={onlyChanged} shareId={id} />
       <p className="px-4 pt-6 text-center text-xs text-neutral-400">읽기 전용 · OnePatch · 받은 시각 {when(data.fetchedAt)}</p>
     </main>
   );
 }
 
-function Body({ payload: p, role, onlyChanged }: { payload: SharePayload; role: ShareRole; onlyChanged: boolean }) {
+function Body({ payload: p, role, onlyChanged, shareId }: { payload: SharePayload; role: ShareRole; onlyChanged: boolean; shareId: string }) {
   const inLabel = useMemo(() => new Map(p.columns.inputs.map((c) => [c.key, c.label])), [p]);
   const outLabel = useMemo(() => new Map(p.columns.outputs.map((c) => [c.key, c.label])), [p]);
   const isChanged = (r: ShareRow) => !!r.added || !!(r.changed && Object.keys(r.changed).length);
@@ -183,6 +184,7 @@ function Body({ payload: p, role, onlyChanged }: { payload: SharePayload; role: 
         </div>
       )}
       {role === "monitor" ? [outputSection, inputSection] : [inputSection, outputSection]}
+      {p.plot && !onlyChanged && <PlotSection payload={p} shareId={shareId} />}
       {role === "foh" && (p.groups.length > 0 || p.boxes.length > 0) && (
         <Section title="DCA · 뮤트 · 스테이지박스">
           <ul className="space-y-0.5 px-1 text-sm">
@@ -201,6 +203,32 @@ function Body({ payload: p, role, onlyChanged }: { payload: SharePayload; role: 
         </Section>
       )}
     </div>
+  );
+}
+
+/** 배치도: 도면 이미지는 해시 주소로 따로 받는다 (오래 캐시). 접어 둘 수 있게 */
+function PlotSection({ payload: p, shareId }: { payload: SharePayload; shareId: string }) {
+  const view = useMemo(() => {
+    const v = p.plot!;
+    if (!v.bg) return v;
+    const href = p.plotImage ? `/api/share/plot?id=${encodeURIComponent(shareId)}&h=${p.plotImage}` : "";
+    return { ...v, bg: { ...v.bg, href } };
+  }, [p, shareId]);
+  return (
+    <section>
+      <h2 className="mb-1 px-1 text-xs font-semibold tracking-wide text-neutral-500">배치도 <span className="font-normal">· 두 손가락으로 확대</span></h2>
+      <PlotViewer view={view} />
+      {view.legend.length > 0 && (
+        <ul className="mt-2 space-y-0.5 px-1 text-sm">
+          {view.legend.map((l, i) => (
+            <li key={i}>
+              <b>{l.name}</b> <span className="tabular-nums">Ch {l.ch}</span>
+              {l.ports && <span className="text-neutral-500"> · {l.ports}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

@@ -52,3 +52,4 @@
 - Esc: 화면의 "이전 화면으로"는 `escGoesBack`(`src/lib/download.ts`) — 열린 대화상자(`aria-modal`)·고르는 중 상태(`data-esc-layer`)·편집 칸이 있으면 그것부터 닫는다. 새 선택 창·대화상자는 `aria-modal="true"`를 단다.
 - 표 편집 칸 후보: `filterSuggestions`(`src/model/sheet.ts`) — 편집을 막 시작했으면 전부, 열의 `suggestionKeys`로 종류(DI·무선)로도 검색.
 - 소스 영문 이름: `SourceDef.nameEn`, 채널 이름 언어 `channelsOf(src, num, lang)`, 출력물 언어 바꾸기 `localizeShow`(저장 데이터는 그대로). 인쇄는 "전체/선택" 묻기 후 여러 출력물을 한 번에(이름 있는 `@page`).
+- 배치도: 데이터 `src/model/stagePlotSchema.ts`(Show.stagePlot, 내 라이브러리 `venues`), 좌표·도면 회전 `src/model/stagePlot.ts`, 자리 계산 `src/model/plotSpots.ts`, 그릴 값 `buildPlotView`(`src/model/plotView.ts` — 편집·인쇄·크루가 같은 `PlotSvg`로 그림). 화면 `src/components/plot/`(StagePlotView·PlotSetup·PlotSide, 읽기 전용 PlotViewer). 도면은 `src/lib/plotImage.ts`(pdf.js 지연 로딩, 긴 변 2400px로 줄여 data URL). 인쇄 `src/components/print/PlotSheets.tsx`(A4/A3 가로). 크루 공유는 도면 이미지를 `/api/share/plot`로 따로(해시 주소, 공유 내용 먼저 → 이미지).

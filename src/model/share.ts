@@ -8,10 +8,16 @@ import type { Show } from "./schema";
 import { ColorSchema } from "./schema";
 import { INPUT_REPORT_COLUMNS, inputReportRows, OUTPUT_REPORT_COLUMNS, outputReportSections } from "./reports";
 import { diffShows, type RowChange } from "./versions";
+import { PlotViewSchema } from "./stagePlotSchema";
+import { buildPlotView } from "./plotView";
 
 export const SHARE_VERSION = 1;
 /** 서버가 받는 최대 크기 (바이트) */
 export const SHARE_MAX_BYTES = 300_000;
+/** 도면 이미지 해시: SHA-256 앞 32자 (src/lib/plotImage.ts imageHash) */
+export const PLOT_HASH_RE = /^[0-9a-f]{32}$/;
+/** 도면 이미지 업로드 최대 크기 (data URL 글자 수, Vercel 요청 한도 4.5MB 아래) */
+export const PLOT_IMAGE_MAX_CHARS = 4_000_000;
 
 const Cells = z.record(z.string(), z.union([z.string(), z.number()]));
 const Row = z.object({
@@ -40,6 +46,10 @@ export const SharePayloadSchema = z.object({
   changeCount: z.number(),
   /** 칸 이름 (크루 화면이 모델 코드를 받지 않아도 되게) */
   columns: z.object({ inputs: z.array(z.object({ key: z.string(), label: z.string() })), outputs: z.array(z.object({ key: z.string(), label: z.string() })) }),
+  /** 배치도 (그릴 값). 도면 이미지는 따로 올리고 여기엔 bg.href를 비워 둔다 — 예전 공유본에는 없음 */
+  plot: PlotViewSchema.optional(),
+  /** 도면 이미지 해시 (/api/share/plot?id=&h=). null = 도면을 넣지 않음 */
+  plotImage: z.string().regex(PLOT_HASH_RE).nullable().optional(),
 });
 export type SharePayload = z.infer<typeof SharePayloadSchema>;
 export type ShareRow = SharePayload["inputs"][number];
@@ -52,7 +62,16 @@ function changedCells(r: RowChange | undefined, keys: Map<string, string>): Pick
   return { changed: Object.fromEntries(r.fields.map((f) => [keys.get(f.field) ?? f.field, f.before])) };
 }
 
-export function buildSharePayload(show: Show, base: { show: Show; label: string; at: string } | null, publishedAt = new Date().toISOString()): SharePayload {
+/**
+ * plotImage: 도면 이미지 해시(넣을 때) 또는 null(넣지 않음). 배치도에 도면이 없으면 무시.
+ */
+export function buildSharePayload(
+  show: Show,
+  base: { show: Show; label: string; at: string } | null,
+  publishedAt = new Date().toISOString(),
+  plotImage: string | null = null,
+): SharePayload {
+  const plot = show.stagePlot ? buildPlotView(show, show.stagePlot, { href: "" }) : undefined;
   const diff = base ? diffShows(base.show, show) : null;
   const byId = (list: RowChange[] | undefined) => new Map((list ?? []).filter((r) => r.kind !== "removed").map((r) => [r.id, r]));
   const inChanges = byId(diff?.inputs);
@@ -90,6 +109,7 @@ export function buildSharePayload(show: Show, base: { show: Show; label: string;
       inputs: INPUT_REPORT_COLUMNS.map((c) => ({ key: c.key, label: c.label })),
       outputs: OUTPUT_REPORT_COLUMNS.map((c) => ({ key: c.key, label: c.label })),
     },
+    ...(plot ? { plot, plotImage: plot.bg ? plotImage : null } : {}),
   };
 }
 

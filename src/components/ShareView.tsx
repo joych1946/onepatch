@@ -17,6 +17,7 @@ import { showDocumentTitle } from "@/model/showInfo";
 import { escGoesBack } from "@/lib/download";
 import { routes } from "@/lib/routes";
 import { useShowDoc } from "./useShowDoc";
+import { imageHash } from "@/lib/plotImage";
 
 const LAST = "last";
 const NONE = "none";
@@ -38,6 +39,8 @@ export default function ShareView({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "info" | "error"; text: string } | null>(null);
   const [online, setOnline] = useState(true);
+  /** 도면 포함 (null = 지난 공유의 선택, 처음이면 포함) */
+  const [includeSel, setIncludeSel] = useState<boolean | null>(null);
 
   useEffect(() => {
     void getShareLink(id).then(setLink);
@@ -100,12 +103,15 @@ export default function ShareView({ id }: { id: string }) {
       </main>
     );
   if (!show || link === undefined || !preview) return <main className="p-6 text-neutral-500">불러오는 중…</main>;
+  const drawing = show.stagePlot?.background ?? null;
+  const includePlot = includeSel ?? link?.includePlotImage ?? true;
 
   const publish = async () => {
     setBusy(true);
     setMessage(null);
     try {
-      const payload = buildSharePayload(show, base);
+      const hash = drawing && includePlot ? await imageHash(drawing.image) : null;
+      const payload = buildSharePayload(show, base, undefined, hash);
       const res = await fetch("/api/share", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -113,10 +119,34 @@ export default function ShareView({ id }: { id: string }) {
       });
       const body = (await res.json().catch(() => ({}))) as { id?: string; key?: string; error?: string };
       if (!res.ok || !body.id) throw new Error(body.error ?? `서버 응답 ${res.status}`);
-      const next: ShareLink = { showId: id, id: body.id, key: body.key ?? link!.key, publishedAt: payload.publishedAt, lastPublished: show };
+      const next: ShareLink = {
+        showId: id,
+        id: body.id,
+        key: body.key ?? link!.key,
+        publishedAt: payload.publishedAt,
+        lastPublished: show,
+        includePlotImage: includePlot,
+        // 서버는 공유 내용이 다른 도면을 가리키면 올라 있던 것을 지운다 → 같은 해시일 때만 그대로
+        plotImage: hash && link?.plotImage === hash ? hash : undefined,
+      };
       await putShareLink(next);
       setLink(next);
       setBaseSel(null);
+      // 도면 이미지는 바뀌었을 때만 따로 올린다 (실패해도 공유 내용은 이미 올라감)
+      if (drawing && hash && next.plotImage !== hash) {
+        const up = await fetch("/api/share/plot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: next.id, key: next.key, hash, data: drawing.image }),
+        });
+        if (!up.ok) {
+          const err = ((await up.json().catch(() => ({}))) as { error?: string }).error ?? `서버 응답 ${up.status}`;
+          throw new Error(`공유 내용은 올렸지만 도면 이미지를 올리지 못했습니다(${err}). 다시 누르면 도면만 다시 올립니다.`);
+        }
+        const done = { ...next, plotImage: hash };
+        await putShareLink(done);
+        setLink(done);
+      }
       setMessage({
         kind: "info",
         text: link
@@ -227,6 +257,24 @@ export default function ShareView({ id }: { id: string }) {
             "변경 표시 없이 공유합니다."
           )}
         </p>
+        {show.stagePlot && (
+          <div className="space-y-1">
+            <p>배치도도 크루 화면에 보입니다 (자리·번호·메모, 확대해서 보기).</p>
+            {drawing && (
+              <>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={includePlot} onChange={(e) => setIncludeSel(e.target.checked)} /> 도면 이미지 포함
+                  <span className="text-neutral-500">({drawing.fileName || "도면"})</span>
+                </label>
+                <p className={`text-xs ${includePlot ? "text-amber-700 dark:text-amber-300" : "text-neutral-500"}`}>
+                  {includePlot
+                    ? "공연장 도면이 서버에 올라가 링크를 아는 사람은 누구나 볼 수 있습니다. 외부에 보이면 안 되는 도면이면 체크를 끄세요(자리 배치만 빈 바탕에 보입니다)."
+                    : "도면 이미지는 올리지 않습니다. 이미 올라 있던 도면은 이번 공유에서 서버에서 지웁니다."}
+                </p>
+              </>
+            )}
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <button className={`${btn} border-blue-500 font-medium text-blue-700 dark:text-blue-300`} onClick={() => void publish()} disabled={busy || !online}>
             {busy ? "보내는 중…" : link ? "공유 업데이트" : "공유 시작 (링크 만들기)"}
@@ -239,7 +287,7 @@ export default function ShareView({ id }: { id: string }) {
           </p>
         )}
         <p className="text-xs text-neutral-500">
-          서버에는 크루 화면에 보이는 값(인풋·아웃풋 리스트, DCA·뮤트 이름)만 올라갑니다. 링크를 아는 사람은 누구나 볼 수 있으니 공개하면 안 되는 내용은 비고에 쓰지 마세요. 업데이트 키는 이
+          서버에는 크루 화면에 보이는 값(인풋·아웃풋 리스트, DCA·뮤트 이름, 배치도)만 올라갑니다. 링크를 아는 사람은 누구나 볼 수 있으니 공개하면 안 되는 내용은 비고에 쓰지 마세요. 업데이트 키는 이
           브라우저와 전체 백업에만 있습니다.
         </p>
       </section>

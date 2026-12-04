@@ -12,6 +12,10 @@ export interface ShareLink {
   publishedAt: string;
   /** 지난 공유 때의 Show (다음 공유의 변경 표시 기준) */
   lastPublished: Show;
+  /** 크루 공유에 올린 도면의 해시 (같으면 다시 올리지 않음) */
+  plotImage?: string;
+  /** 크루 공유에 도면을 넣을지 (없으면 넣음) */
+  includePlotImage?: boolean;
 }
 
 export async function getShareLink(showId: string): Promise<ShareLink | null> {
