@@ -15,10 +15,10 @@ import {
   type Show,
 } from "@/model/schema";
 
-const SL = "box-rio3224";
-const SR = "box-rio1608";
-const sl = (port: number): PortRef => ({ kind: "stagebox", stageBoxId: SL, port });
+const SR = "box-rio3224";
+const SL = "box-rio1608";
 const sr = (port: number): PortRef => ({ kind: "stagebox", stageBoxId: SR, port });
+const sl = (port: number): PortRef => ({ kind: "stagebox", stageBoxId: SL, port });
 const local = (port: number): PortRef => ({ kind: "local", port });
 
 const mic = (
@@ -61,32 +61,32 @@ type Row = [
 ];
 
 const rows: Row[] = [
-  [1, "Kick In", "Kick In", "Drums", "mic-beta91a", sl(1), "red", DCA.drums, MG.band],
-  [2, "Kick Out", "Kick Out", "Drums", "mic-beta52a", sl(2), "red", DCA.drums, MG.band],
-  [3, "Snare Top", "SN Top", "Drums", "mic-sm57", sl(3), "red", DCA.drums, MG.band],
-  [4, "Snare Bottom", "SN Btm", "Drums", "mic-sm57", sl(4), "red", DCA.drums, MG.band, { notes: "위상 반전" }],
-  [5, "Hi-Hat", "HH", "Drums", "mic-sm81", sl(5), "red", DCA.drums, MG.band],
-  [6, "Rack Tom", "Tom 1", "Drums", "mic-e604", sl(6), "red", DCA.drums, MG.band],
-  [7, "Floor Tom 1", "FTom 1", "Drums", "mic-e604", sl(7), "red", DCA.drums, MG.band],
-  [8, "Floor Tom 2", "FTom 2", "Drums", "mic-e604", sl(8), "red", DCA.drums, MG.band],
-  [9, "Overhead L", "OH L", "Drums", "mic-km184", sl(9), "red", DCA.drums, MG.band, { stereoLinkNext: true }],
-  [10, "Overhead R", "OH R", "Drums", "mic-km184", sl(10), "red", DCA.drums, MG.band],
-  [11, "Bass DI", "Bass DI", "Bass", "mic-j48", sl(11), "orange", DCA.bass, MG.band, { notes: "앰프 스루 DI" }],
-  [12, "Bass Amp", "Bass Mic", "Bass", "mic-md421", sl(12), "orange", DCA.bass, MG.band],
-  [13, "Electric Guitar", "E.Gtr", "Gt./Vo.", "mic-sm57", sl(13), "yellow", DCA.gtr, MG.band, { stand: "", notes: "앰프 그릴에 걸기" }],
-  [14, "Electric Guitar 2", "E.Gtr 2", "Gt./Vo.", "mic-e906", sl(14), "yellow", DCA.gtr, MG.band],
-  [15, "Acoustic Guitar DI", "Ac.Gtr", "Gt./Vo.", "mic-j48", sl(15), "yellow", DCA.gtr, MG.band],
-  [16, "Acoustic Guitar Mic", "AcGtrMic", "Gt./Vo.", "mic-sm81", sl(16), "yellow", DCA.gtr, MG.band],
+  [1, "Kick In", "Kick In", "Drums", "mic-beta91a", sr(1), "red", DCA.drums, MG.band],
+  [2, "Kick Out", "Kick Out", "Drums", "mic-beta52a", sr(2), "red", DCA.drums, MG.band],
+  [3, "Snare Top", "SN Top", "Drums", "mic-sm57", sr(3), "red", DCA.drums, MG.band],
+  [4, "Snare Bottom", "SN Btm", "Drums", "mic-sm57", sr(4), "red", DCA.drums, MG.band, { notes: "위상 반전" }],
+  [5, "Hi-Hat", "HH", "Drums", "mic-sm81", sr(5), "red", DCA.drums, MG.band],
+  [6, "Rack Tom", "Tom 1", "Drums", "mic-e604", sr(6), "red", DCA.drums, MG.band],
+  [7, "Floor Tom 1", "FTom 1", "Drums", "mic-e604", sr(7), "red", DCA.drums, MG.band],
+  [8, "Floor Tom 2", "FTom 2", "Drums", "mic-e604", sr(8), "red", DCA.drums, MG.band],
+  [9, "Overhead L", "OH L", "Drums", "mic-km184", sr(9), "red", DCA.drums, MG.band, { stereoLinkNext: true }],
+  [10, "Overhead R", "OH R", "Drums", "mic-km184", sr(10), "red", DCA.drums, MG.band],
+  [11, "Bass DI", "Bass DI", "Bass", "mic-j48", sr(11), "orange", DCA.bass, MG.band, { notes: "앰프 스루 DI" }],
+  [12, "Bass Amp", "Bass Mic", "Bass", "mic-md421", sr(12), "orange", DCA.bass, MG.band],
+  [13, "Electric Guitar", "E.Gtr", "Gt./Vo.", "mic-sm57", sr(13), "yellow", DCA.gtr, MG.band, { stand: "", notes: "앰프 그릴에 걸기" }],
+  [14, "Electric Guitar 2", "E.Gtr 2", "Gt./Vo.", "mic-e906", sr(14), "yellow", DCA.gtr, MG.band],
+  [15, "Acoustic Guitar DI", "Ac.Gtr", "Gt./Vo.", "mic-j48", sr(15), "yellow", DCA.gtr, MG.band],
+  [16, "Acoustic Guitar Mic", "AcGtrMic", "Gt./Vo.", "mic-sm81", sr(16), "yellow", DCA.gtr, MG.band],
   // 스테레오 링크는 홀수 채널에서 시작 (콘솔 대부분의 제약)
-  [17, "Keys 1 L", "Keys L", "Keys/Vo.", "mic-prod2", sr(1), "green", DCA.keys, MG.band, { stereoLinkNext: true }],
-  [18, "Keys 1 R", "Keys R", "Keys/Vo.", "mic-prod2", sr(2), "green", DCA.keys, MG.band],
-  [19, "Synth L", "Syn L", "Keys/Vo.", "mic-prod2", sr(3), "green", DCA.keys, MG.band, { stereoLinkNext: true }],
-  [20, "Synth R", "Syn R", "Keys/Vo.", "mic-prod2", sr(4), "green", DCA.keys, MG.band],
-  [21, "Lead Vocal", "Lead Vo", "Vocal", "mic-ulxd-b58", sl(17), "cyan", DCA.vox, MG.vox, { notes: "무선 1 / 스페어 무선 2" }],
-  [22, "Guitar Vocal", "Gt Vo", "Gt./Vo.", "mic-sm58", sl(18), "cyan", DCA.vox, MG.vox],
-  [23, "Keys Vocal", "Keys Vo", "Keys/Vo.", "mic-sm58", sr(5), "cyan", DCA.vox, MG.vox],
-  [24, "Bass Chorus", "Bass Vo", "Bass", "mic-sm58", sl(19), "cyan", DCA.vox, MG.vox],
-  [25, "MC", "MC", "MC", "mic-ulxd-b58", sl(20), "blue", DCA.vox, MG.mc, { notes: "무선 3" }],
+  [17, "Keys 1 L", "Keys L", "Keys/Vo.", "mic-prod2", sl(1), "green", DCA.keys, MG.band, { stereoLinkNext: true }],
+  [18, "Keys 1 R", "Keys R", "Keys/Vo.", "mic-prod2", sl(2), "green", DCA.keys, MG.band],
+  [19, "Synth L", "Syn L", "Keys/Vo.", "mic-prod2", sl(3), "green", DCA.keys, MG.band, { stereoLinkNext: true }],
+  [20, "Synth R", "Syn R", "Keys/Vo.", "mic-prod2", sl(4), "green", DCA.keys, MG.band],
+  [21, "Lead Vocal", "Lead Vo", "Vocal", "mic-ulxd-b58", sr(17), "cyan", DCA.vox, MG.vox, { notes: "무선 1 / 스페어 무선 2" }],
+  [22, "Guitar Vocal", "Gt Vo", "Gt./Vo.", "mic-sm58", sr(18), "cyan", DCA.vox, MG.vox],
+  [23, "Keys Vocal", "Keys Vo", "Keys/Vo.", "mic-sm58", sl(5), "cyan", DCA.vox, MG.vox],
+  [24, "Bass Chorus", "Bass Vo", "Bass", "mic-sm58", sr(19), "cyan", DCA.vox, MG.vox],
+  [25, "MC", "MC", "MC", "mic-ulxd-b58", sr(20), "blue", DCA.vox, MG.mc, { notes: "무선 3" }],
   [26, "Talkback", "TB", "FOH", "mic-sm58", local(1), "white", "", "", { stand: "데스크 스탠드" }],
 ];
 
@@ -133,19 +133,19 @@ const bus = (
 });
 
 const outputs: OutputBus[] = [
-  bus("aux", 1, "Vo Wedge", "wedge", "mono", "pre", [sl(1)], "웨지 2통 데이지체인"),
-  bus("aux", 2, "Gt Wedge", "wedge", "mono", "pre", [sl(2)]),
-  bus("aux", 3, "Bs Wedge", "wedge", "mono", "pre", [sl(3)]),
-  bus("aux", 4, "Ky Wedge", "wedge", "mono", "pre", [sr(1)]),
-  bus("aux", 5, "Drum IEM", "iem", "stereo", "pre", [sl(5), sl(6)], "유선 IEM"),
-  bus("aux", 6, "Vo IEM", "iem", "stereo", "pre", [sl(7), sl(8)], "PSM1000 ch.1"),
-  bus("aux", 7, "SideFill", "sidefill", "stereo", "pre", [sl(9), sl(10)]),
+  bus("aux", 1, "Vo Wedge", "wedge", "mono", "pre", [sr(1)], "웨지 2통 데이지체인"),
+  bus("aux", 2, "Gt Wedge", "wedge", "mono", "pre", [sr(2)]),
+  bus("aux", 3, "Bs Wedge", "wedge", "mono", "pre", [sr(3)]),
+  bus("aux", 4, "Ky Wedge", "wedge", "mono", "pre", [sl(1)]),
+  bus("aux", 5, "Drum IEM", "iem", "stereo", "pre", [sr(5), sr(6)], "유선 IEM"),
+  bus("aux", 6, "Vo IEM", "iem", "stereo", "pre", [sr(7), sr(8)], "PSM1000 ch.1"),
+  bus("aux", 7, "SideFill", "sidefill", "stereo", "pre", [sr(9), sr(10)]),
   bus("aux", 8, "FX1 Rev", "fx", "stereo", "post", [], "내부 이펙트"),
   bus("aux", 9, "FX2 Dly", "fx", "stereo", "post", [], "내부 이펙트, 탭 템포"),
-  bus("matrix", 1, "Frt Fill", "frontfill", "mono", "post", [sl(11)]),
-  bus("matrix", 2, "Delay", "delay", "stereo", "post", [sl(12), sl(13)], "딜레이 타워 18m"),
+  bus("matrix", 1, "Frt Fill", "frontfill", "mono", "post", [sr(11)]),
+  bus("matrix", 2, "Delay", "delay", "stereo", "post", [sr(12), sr(13)], "딜레이 타워 18m"),
   bus("matrix", 3, "Rec", "record", "stereo", "post", [local(1), local(2)]),
-  bus("main", 1, "Main LR", "pa", "stereo", "post", [sl(15), sl(16)], "Lake 프로세서로"),
+  bus("main", 1, "Main LR", "pa", "stereo", "post", [sr(15), sr(16)], "Lake 프로세서로"),
 ];
 
 export function createSampleShow(): Show {
@@ -162,8 +162,8 @@ export function createSampleShow(): Show {
     createdAt: now,
     updatedAt: now,
     stageBoxes: [
-      { id: SL, name: "Rio3224", inputs: 32, outputs: 16, location: "무대 하수(SL)" },
-      { id: SR, name: "Rio1608", inputs: 16, outputs: 8, location: "무대 상수(SR) 키보드 옆" },
+      { id: SR, name: "Rio3224", inputs: 32, outputs: 16, location: "무대 하수(SR)" },
+      { id: SL, name: "Rio1608", inputs: 16, outputs: 8, location: "무대 상수(SL) 키보드 옆" },
     ],
     microphones,
     dcas: [

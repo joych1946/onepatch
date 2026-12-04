@@ -9,7 +9,7 @@
  *   (채널 순서를 바꾸거나 항목을 삭제해도 참조가 깨지지 않게)
  */
 import { z } from "zod";
-import { renameStand } from "./legacy";
+import { renameLocation, renameStand } from "./legacy";
 
 /** JSON 파일 포맷 버전. 구조가 바뀌면 올리고 마이그레이션을 추가한다. */
 export const SCHEMA_VERSION = 1;
@@ -58,7 +58,7 @@ export const StageBoxSchema = z.object({
   name: z.string(),
   inputs: z.number().int().min(0),
   outputs: z.number().int().min(0),
-  location: z.string(),
+  location: z.string().transform(renameLocation),
 });
 
 export const MicTypeSchema = z.enum([

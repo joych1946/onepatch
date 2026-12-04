@@ -15,3 +15,20 @@ export const STAND_NAMES = ["롱T", "숏T", "스트레이트", "클램프"] as c
 export function renameStand(stand: string): string {
   return STAND_RENAME[stand.trim()] ?? stand;
 }
+
+/**
+ * 스테이지박스 위치: 예전 기본값·후보가 상수/하수와 SL/SR을 반대로 짝지었다.
+ * 기준은 객석에서 볼 때 오른쪽 = 상수 = SL, 왼쪽 = 하수 = SR.
+ * 앱이 넣어 준 문구로 시작하는 경우만 바꾸고 직접 쓴 글은 그대로 둔다.
+ */
+export const LOCATION_RENAME: ReadonlyArray<readonly [string, string]> = [
+  ["무대 하수(SL)", "무대 하수(SR)"],
+  ["무대 상수(SR)", "무대 상수(SL)"],
+];
+
+export function renameLocation(location: string): string {
+  for (const [from, to] of LOCATION_RENAME) {
+    if (location.startsWith(from)) return to + location.slice(from.length);
+  }
+  return location;
+}

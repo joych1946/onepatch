@@ -272,7 +272,7 @@ export function boxColumns(): SheetColumn<StageBox>[] {
       width: "min-w-48",
       text: (_s, b) => b.location,
       set: (show, i, text) => setBox(show, i, { location: text.trim() }),
-      suggestions: () => ["무대 하수(SL)", "무대 상수(SR)", "무대 중앙 뒤(US)", "드럼 라이저 옆", "FOH", "모니터석"],
+      suggestions: () => ["무대 하수(SR)", "무대 상수(SL)", "무대 중앙 뒤(US)", "드럼 라이저 옆", "FOH", "모니터석"],
     },
     {
       key: "usage",

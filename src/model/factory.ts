@@ -7,8 +7,8 @@ export function newId(): string {
 /** 자주 쓰는 스테이지박스 구성 (CLAUDE.md [내 환경]) — 새 Show의 기본값 */
 export function defaultStageBoxes(): StageBox[] {
   return [
-    { id: newId(), name: "Rio3224", inputs: 32, outputs: 16, location: "무대 하수(SL)" },
-    { id: newId(), name: "Rio1608", inputs: 16, outputs: 8, location: "무대 상수(SR)" },
+    { id: newId(), name: "Rio3224", inputs: 32, outputs: 16, location: "무대 하수(SR)" },
+    { id: newId(), name: "Rio1608", inputs: 16, outputs: 8, location: "무대 상수(SL)" },
   ];
 }
 
