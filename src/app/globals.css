@@ -61,8 +61,21 @@ kbd {
   size: A4 portrait;
   margin: 0;
 }
+@page a3landscape {
+  size: A3 landscape;
+  margin: 0;
+}
 .sheet-landscape {
   page: landscape;
+}
+.sheet-a3landscape {
+  page: a3landscape;
+}
+/* 배치도 범례: 한 줄 고정 높이 (넘치면 …) */
+.plotlegend td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sheet-portrait {
   page: portrait;

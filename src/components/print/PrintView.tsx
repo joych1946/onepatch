@@ -33,12 +33,15 @@ import { useLibrary } from "../useLibrary";
 import { localizeShow, type SourceLang } from "@/model/library";
 import { PagedTable, type Orientation, type PagedItem } from "./Paged";
 import { CableLabels, PatchSheets, StripLabels } from "./Docs";
+import { PLOT_PAPER, PlotSheets, type PlotPaper } from "./PlotSheets";
+import { buildPlotView } from "@/model/plotView";
 
-type Doc = "inputs" | "outputs" | "patch" | "phantom" | "summary" | "cable" | "strip" | "tasks" | "changes";
+type Doc = "inputs" | "outputs" | "patch" | "plot" | "phantom" | "summary" | "cable" | "strip" | "tasks" | "changes";
 const DOCS: { id: Doc; name: string; orientation: Orientation }[] = [
   { id: "inputs", name: "인풋리스트", orientation: "landscape" },
   { id: "outputs", name: "아웃풋 리스트", orientation: "landscape" },
   { id: "patch", name: "패치 시트", orientation: "landscape" },
+  { id: "plot", name: "배치도", orientation: "landscape" },
   { id: "phantom", name: "48V 체크리스트", orientation: "portrait" },
   { id: "summary", name: "장비 집계표", orientation: "portrait" },
   { id: "strip", name: "콘솔 스트립 라벨", orientation: "landscape" },
@@ -46,6 +49,9 @@ const DOCS: { id: Doc; name: string; orientation: Orientation }[] = [
   { id: "tasks", name: "콘솔 할 일", orientation: "portrait" },
   { id: "changes", name: "변경분", orientation: "portrait" },
 ];
+
+/** globals.css의 이름 있는 쪽과 같게 */
+const NAMED_PAGES = "@page landscape { size: A4 landscape; margin: 0; } @page portrait { size: A4 portrait; margin: 0; } @page a3landscape { size: A3 landscape; margin: 0; }";
 
 const CHANGE_COLUMNS: ReportColumn[] = [
   { key: "target", label: "대상", width: 24 },
@@ -86,6 +92,8 @@ type Settings = {
   /** 인쇄할 때 마지막으로 고른 것: 전체 / 선택한 출력물 */
   printMode: "all" | "selected";
   printDocs: Doc[];
+  /** 배치도 용지 */
+  plotPaper: PlotPaper;
 };
 
 const KEY = "onepatch.print";
@@ -108,6 +116,7 @@ const DEFAULTS: Settings = {
   sourceLang: "ko",
   printMode: "all",
   printDocs: ["inputs", "outputs", "patch"],
+  plotPaper: "a4",
 };
 
 const SUMMARY_COLUMNS: ReportColumn[] = [
@@ -210,7 +219,8 @@ export default function PrintView({ id }: { id: string }) {
         router.push(routes.show(id));
         return;
       }
-      const n = parseInt(e.key, 10);
+      // 1~9, 0 = 10번째
+      const n = e.key === "0" ? 10 : parseInt(e.key, 10);
       if (n >= 1 && n <= DOCS.length) {
         e.preventDefault();
         set({ doc: DOCS[n - 1].id });
@@ -301,6 +311,8 @@ export default function PrintView({ id }: { id: string }) {
         : [];
     });
   }, [show]);
+
+  const plotView = useMemo(() => (show?.stagePlot ? buildPlotView(show, show.stagePlot) : null), [show]);
 
   const summaryItems = useMemo<PagedItem[]>(() => {
     if (!show) return [];
@@ -407,6 +419,19 @@ export default function PrintView({ id }: { id: string }) {
           <PagedTable show={show} docName="아웃풋 리스트" extra={`${show.outputs.length}개 버스`} orientation="landscape" columns={outputCols} items={outputItems} fontPt={s.fontPt} printedAt={printedAt} note={versionNote(true)} />
         )}
         {d === "patch" && <PatchSheets show={show} printedAt={printedAt} />}
+        {d === "plot" &&
+          (plotView ? (
+            <PlotSheets
+              show={show}
+              view={plotView}
+              paper={s.plotPaper}
+              printedAt={printedAt}
+              note={versionNote(false)}
+              extra={`${PLOT_PAPER[s.plotPaper].name} · 자리 ${plotView.legend.length}`}
+            />
+          ) : (
+            <p className="no-print p-6 text-center text-neutral-500">배치도가 없습니다. Show 화면의 “배치도” 탭(⌥/Alt+5)에서 만드세요.</p>
+          ))}
         {d === "phantom" && (
           <PagedTable
             show={show}
@@ -467,7 +492,8 @@ export default function PrintView({ id }: { id: string }) {
 
   return (
     <div className="min-h-screen bg-neutral-200 dark:bg-neutral-800">
-      <style>{`@page { size: A4 ${printing ? DOCS.find((d) => d.id === printing[0])?.orientation ?? "portrait" : doc.orientation}; margin: 0; }`}</style>
+      {/* 이름 없는 쪽의 기본 크기. Chrome은 뒤에 오는 이름 없는 @page가 이름 있는 쪽(세로·A3)의 크기까지 덮으므로 이름 있는 쪽을 다시 적는다 */}
+      <style>{`@page { size: A4 ${printing ? DOCS.find((d) => d.id === printing[0])?.orientation ?? "portrait" : doc.orientation}; margin: 0; } ${NAMED_PAGES}`}</style>
       {asking && (
         <PrintAsk
           mode={s.printMode}
@@ -580,6 +606,21 @@ export default function PrintView({ id }: { id: string }) {
             </>
           )}
           {s.doc === "patch" && <span className="text-neutral-500">스테이지박스마다 한 장. 포트 16개씩 세로 칸, 빈 포트도 표시합니다.</span>}
+          {s.doc === "plot" && (
+            <>
+              <label className="flex items-center gap-1">
+                용지
+                <select className={ctl} value={s.plotPaper} onChange={(e) => set({ plotPaper: e.target.value as PlotPaper })} aria-label="배치도 용지">
+                  {(Object.keys(PLOT_PAPER) as PlotPaper[]).map((k) => (
+                    <option key={k} value={k}>
+                      {PLOT_PAPER[k].name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span className="text-neutral-500">도면 위 배치와 방향 표기, 아래 범례 표. 번호 표시 방식·상수/하수는 배치도 탭의 설정을 따릅니다.</span>
+            </>
+          )}
           {s.doc === "tasks" && (
             <span className="text-neutral-500">
               {DEFAULT_CONSOLE_PROFILE.name} 쇼 파일로 넣지 못하는 것(게인·EQ, 버스 스테레오 설정, Aux Pre/Post, Matrix 소스 등)을 이 Show에 맞춰 뽑은 체크리스트입니다.
@@ -635,13 +676,13 @@ export default function PrintView({ id }: { id: string }) {
           )}
         </div>
         <p className="text-[11px] text-neutral-500">
-          인쇄 창에서 대상 “PDF로 저장”, 배율 100%(기본), 여백 “없음” 또는 “기본”을 고르세요. 미리보기의 쪽 구성이 그대로 인쇄됩니다. 숫자 1~9로 출력물 전환.
+          인쇄 창에서 대상 “PDF로 저장”, 배율 100%(기본), 여백 “없음” 또는 “기본”을 고르세요. 미리보기의 쪽 구성이 그대로 인쇄됩니다. 숫자 1~9·0으로 출력물 전환.
         </p>
       </div>
 
       <div className="print-root overflow-x-auto py-6" style={{ zoom: s.zoom }}>
         {/* 인쇄 중에는 고른 출력물 모두. 변경분은 비교할 버전이 있을 때만 (빈 쪽이 나오지 않게) */}
-        {(printing ? printing.filter((d) => d !== "changes" || changeDiff) : [s.doc]).map((d) => (
+        {(printing ? printing.filter((d) => (d !== "changes" || changeDiff) && (d !== "plot" || plotView)) : [s.doc]).map((d) => (
           <div key={d} className="print-doc">
             {docBody(d)}
           </div>
@@ -720,7 +761,7 @@ function PrintAsk({
             </span>
           </span>
         </label>
-        <p className="text-xs text-neutral-500">인쇄 창에서 “PDF로 저장”을 고르면 한 파일로 저장됩니다. 저장한 버전이 없으면 변경분은 빠집니다.</p>
+        <p className="text-xs text-neutral-500">인쇄 창에서 “PDF로 저장”을 고르면 한 파일로 저장됩니다. 저장한 버전이 없으면 변경분, 배치도를 만들지 않았으면 배치도는 빠집니다.</p>
         <div className="flex justify-end gap-2">
           <button className="rounded border border-neutral-300 px-3 py-1.5 dark:border-neutral-700" onClick={onCancel}>
             취소 <kbd>Esc</kbd>
