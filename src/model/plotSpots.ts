@@ -332,26 +332,62 @@ export function itemPoint(plot: StagePlot, k: string, show?: Pick<Show, "inputs"
 export type AlignMode = "row" | "column" | "spreadX" | "spreadY";
 export const ALIGN_LABEL: Record<AlignMode, string> = { row: "가로 한 줄로", column: "세로 한 줄로", spreadX: "가로 간격 같게", spreadY: "세로 간격 같게" };
 
-/** 정렬: 가로/세로 한 줄로(가운데 기준), 간격 같게(양 끝은 그대로) */
-export function alignItems(plot: StagePlot, keys: string[], mode: AlignMode, show?: Pick<Show, "inputs">): StagePlot {
-  const pts = keys.map((k) => ({ k, p: itemPoint(plot, k, show) })).filter((x): x is { k: string; p: PlotPoint } => !!x.p);
+export type ItemSize = (key: string) => { w: number; h: number } | null;
+
+/**
+ * 정렬. 크기(sizeOf, 화면에 그린 상자 크기)를 보고 겹치지 않게 한다.
+ * - 가로 한 줄로: 높이(y)를 같게, 왼쪽→오른쪽 순서를 지키며 겹치면 벌린다. 세로 한 줄로는 그 반대(위→아래).
+ *   이미 같은 높이에 늘어선 것을 세로 한 줄로 하면 왼쪽부터 위→아래로 쌓인다.
+ * - 간격 같게: 상자 사이 빈칸을 같게(양 끝 상자는 그대로). 빈칸이 모자라거나 한 줄에 겹쳐 있으면 최소 간격으로 가운데를 기준해 벌린다.
+ */
+export function alignItems(plot: StagePlot, keys: string[], mode: AlignMode, show?: Pick<Show, "inputs">, sizeOf: ItemSize = () => null): StagePlot {
+  const u = plotUnitOf(plot.background);
+  const pts = keys
+    .map((k) => ({ k, p: itemPoint(plot, k, show), s: sizeOf(k) ?? { w: u * 4, h: u * 2 } }))
+    .filter((x): x is { k: string; p: PlotPoint; s: { w: number; h: number } } => !!x.p);
   if (pts.length < 2) return plot;
-  let out = plot;
+  const main = mode === "row" || mode === "spreadX" ? "x" : "y";
+  const cross = main === "x" ? "y" : "x";
+  const len = (x: (typeof pts)[number]) => (main === "x" ? x.s.w : x.s.h);
+  const gapMin = u * 1.2;
+  const sorted = pts.slice().sort((a, b) => a.p[main] - b.p[main] || a.p[cross] - b.p[cross]);
+  const target = new Map<string, PlotPoint>();
+
   if (mode === "row" || mode === "column") {
-    const axis = mode === "row" ? "y" : "x";
-    const avg = pts.reduce((a, x) => a + x.p[axis], 0) / pts.length;
-    for (const { k, p } of pts) out = moveItems(out, [k], axis === "x" ? avg - p.x : 0, axis === "y" ? avg - p.y : 0, show);
-    return out;
+    const c = pts.reduce((a, x) => a + x.p[cross], 0) / pts.length;
+    // 순서대로 놓되 앞 상자와 겹치면 민다
+    const pos: number[] = [];
+    sorted.forEach((x, i) => {
+      const min = i ? pos[i - 1] + len(sorted[i - 1]) / 2 + gapMin + len(x) / 2 : -Infinity;
+      pos.push(Math.max(x.p[main], min));
+    });
+    // 민 만큼 무리 전체의 가운데를 원래대로
+    const shift = sorted.reduce((a, x) => a + x.p[main], 0) / sorted.length - pos.reduce((a, v) => a + v, 0) / pos.length;
+    sorted.forEach((x, i) => target.set(x.k, { [main]: pos[i] + shift, [cross]: c } as unknown as PlotPoint));
+  } else {
+    if (pts.length < 3) return plot;
+    const first = sorted[0];
+    const last = sorted[sorted.length - 1];
+    const lo = first.p[main] - len(first) / 2;
+    const hi = last.p[main] + len(last) / 2;
+    const total = sorted.reduce((a, x) => a + len(x), 0);
+    let gap = (hi - lo - total) / (sorted.length - 1);
+    let start = lo;
+    if (gap < gapMin) {
+      gap = gapMin;
+      start = (lo + hi) / 2 - (total + gap * (sorted.length - 1)) / 2;
+    }
+    let at = start;
+    for (const x of sorted) {
+      target.set(x.k, { [main]: at + len(x) / 2, [cross]: x.p[cross] } as unknown as PlotPoint);
+      at += len(x) + gap;
+    }
   }
-  if (pts.length < 3) return plot;
-  const axis = mode === "spreadX" ? "x" : "y";
-  const sorted = pts.slice().sort((a, b) => a.p[axis] - b.p[axis]);
-  const a = sorted[0].p[axis];
-  const step = (sorted[sorted.length - 1].p[axis] - a) / (sorted.length - 1);
-  sorted.forEach(({ k, p }, i) => {
-    const d = a + step * i - p[axis];
-    out = moveItems(out, [k], axis === "x" ? d : 0, axis === "y" ? d : 0, show);
-  });
+  let out = plot;
+  for (const { k, p } of pts) {
+    const t = target.get(k)!;
+    if (t.x !== p.x || t.y !== p.y) out = moveItems(out, [k], t.x - p.x, t.y - p.y, show);
+  }
   return out;
 }
 

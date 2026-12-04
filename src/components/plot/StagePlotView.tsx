@@ -368,7 +368,10 @@ function Editor({
   /* ───── 선택한 것 바꾸기 ───── */
   const step = plotUnitOf(plot.background);
   const scale = (what: "scale" | "font", k: number) => sel.length && commit((x) => scaleItems(x, sel, what, k));
-  const align = (mode: AlignMode) => commit((x) => alignItems(x, sel, mode, show));
+  const align = (mode: AlignMode) => {
+    const sizes = new Map(view.items.map((it) => [it.key, itemBounds(it, u)]));
+    commit((x) => alignItems(x, sel, mode, show, (k) => sizes.get(k) ?? null));
+  };
   const unplace = () => {
     commit((x) => removeItems(x, sel));
     setSelected(new Set());
@@ -496,6 +499,7 @@ function Editor({
           {(Object.keys(ALIGN_LABEL) as AlignMode[]).map((k) => (
             <option key={k} value={k} disabled={k.startsWith("spread") && sel.length < 3}>
               {ALIGN_LABEL[k]}
+              {k.startsWith("spread") && sel.length < 3 ? " (3개 이상)" : ""}
             </option>
           ))}
         </select>

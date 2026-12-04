@@ -111,6 +111,38 @@ describe("편집", () => {
     expect(a.spots[0].pos!.y).toBe(20);
     expect(a.spots[1].pos!.y).toBe(20);
   });
+  it("정렬: 가로로 늘어선 것을 세로 한 줄로 → 한 점에 겹치지 않고 왼쪽부터 위→아래로 쌓임", () => {
+    const ids = [drum.id, bass.id, plot.spots[2].id];
+    let p = plot;
+    ids.forEach((id, i) => (p = placeSpot(p, id, { x: 100 + i * 200, y: 300 })));
+    const keys = ids.map((id) => `spot:${id}`);
+    const size = () => ({ w: 80, h: 40 });
+    const c = alignItems(p, keys, "column", s, size);
+    const pos = ids.map((id) => c.spots.find((x) => x.id === id)!.pos!);
+    expect(new Set(pos.map((q) => q.x)).size).toBe(1);
+    expect(pos[0].y).toBeLessThan(pos[1].y);
+    expect(pos[1].y).toBeLessThan(pos[2].y);
+    expect(pos[1].y - pos[0].y).toBeGreaterThanOrEqual(40);
+    // 세로 간격 같게도 같은 경우에 벌어진다
+    const v = alignItems(p, keys, "spreadY", s, size);
+    const vy = ids.map((id) => v.spots.find((x) => x.id === id)!.pos!.y);
+    expect(vy[1] - vy[0]).toBeCloseTo(vy[2] - vy[1]);
+    expect(vy[1] - vy[0]).toBeGreaterThanOrEqual(40);
+  });
+  it("정렬: 가로 간격 같게 — 상자 사이 빈칸이 같고 양 끝은 그대로", () => {
+    const ids = [drum.id, bass.id, plot.spots[2].id];
+    let p = plot;
+    [0, 120, 1000].forEach((x, i) => (p = placeSpot(p, ids[i], { x, y: i * 30 })));
+    const w = [100, 200, 100];
+    const a = alignItems(p, ids.map((id) => `spot:${id}`), "spreadX", s, (k) => ({ w: w[ids.indexOf(k.slice(5))], h: 40 }));
+    const x = ids.map((id) => a.spots.find((q) => q.id === id)!.pos!.x);
+    expect(x[0]).toBe(0);
+    expect(x[2]).toBe(1000);
+    const gap1 = x[1] - 100 - (x[0] + 50);
+    const gap2 = x[2] - 50 - (x[1] + 100);
+    expect(gap1).toBeCloseTo(gap2);
+    expect(a.spots.find((q) => q.id === ids[1])!.pos!.y).toBe(30);
+  });
   it("스테이지박스: 이름과 쓰는 포트 범위", () => {
     const p = placeBox(plot, s.stageBoxes[0].id, { x: 3, y: 3 });
     const box = buildPlotView(s, p).items.find((i) => i.kind === "box");
