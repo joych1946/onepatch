@@ -43,6 +43,10 @@ export function viewRect(bg: PlotBackground | null): { x: number; y: number; w: 
   return { x: c.x * sp.w, y: c.y * sp.h, w: c.w * sp.w, h: c.h * sp.h };
 }
 
+/** 글자·표지 기본 크기: 보이는 영역 긴 변의 1/70 */
+export const plotUnit = (vb: { w: number; h: number }) => Math.max(vb.w, vb.h) / 70;
+export const plotUnitOf = (bg: PlotBackground | null) => plotUnit(viewRect(bg));
+
 export function createStagePlot(background: PlotBackground | null = null): StagePlot {
   return { background, spots: [], boxes: [], texts: [], lines: [], rects: [], numberMode: "channel", sideFlip: false, sideEn: true };
 }
