@@ -306,6 +306,7 @@ export function createDefaultLibrary(): Library {
     sources: toSources(ALL_GROUPS),
     blockTemplates: [],
     showTemplates: [],
+    venues: [],
   };
 }
 

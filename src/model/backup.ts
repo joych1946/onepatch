@@ -42,6 +42,10 @@ export interface ShareLinkData {
   key: string;
   publishedAt: string;
   lastPublished: Show;
+  /** 크루 공유에 올린 도면의 해시 (같으면 다시 올리지 않음) */
+  plotImage?: string;
+  /** 크루 공유에 도면을 넣을지 (없으면 넣음) */
+  includePlotImage?: boolean;
 }
 
 export type RestoreMode = "replace" | "merge";
@@ -92,7 +96,9 @@ const FileSchema = z.object({
   versions: z
     .array(z.object({ meta: z.object({ id: z.string(), showId: z.string(), name: z.string(), createdAt: z.string(), inputs: z.number(), outputs: z.number(), fp: z.string() }), show: z.unknown() }))
     .default([]),
-  shares: z.array(z.object({ showId: z.string(), id: z.string(), key: z.string(), publishedAt: z.string(), lastPublished: z.unknown() })).default([]),
+  shares: z
+    .array(z.object({ showId: z.string(), id: z.string(), key: z.string(), publishedAt: z.string(), lastPublished: z.unknown(), plotImage: z.string().optional(), includePlotImage: z.boolean().optional() }))
+    .default([]),
 });
 
 export type ParsedBackup =
@@ -205,7 +211,7 @@ export function restoreData(current: AppData, incoming: AppData, mode: RestoreMo
     if (!library) {
       library = incoming.library;
     } else {
-      const parts = (["microphones", "groups", "sources", "blockTemplates", "showTemplates"] as const).map((k) => {
+      const parts = (["microphones", "groups", "sources", "blockTemplates", "showTemplates", "venues"] as const).map((k) => {
         const u = unionById<{ id: string }>(library![k], incoming.library![k]);
         libAdded += u.added;
         return [k, u.list] as const;

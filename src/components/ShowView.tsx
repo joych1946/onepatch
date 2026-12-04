@@ -13,6 +13,7 @@ import InputGrid from "./InputGrid";
 import OutputsView from "./OutputsView";
 import GroupsView from "./GroupsView";
 import PatchView from "./PatchView";
+import StagePlotView from "./plot/StagePlotView";
 import IssuesPanel from "./IssuesPanel";
 import { SaveNameDialog } from "./TemplateDialogs";
 import { makeShowTemplate } from "@/model/templates";
@@ -31,8 +32,8 @@ import { suggestVersionName } from "@/model/versions";
 
 const RENUMBER_KEY = "onepatch.renumber";
 const TAB_KEY = "onepatch.showTab";
-type Tab = "inputs" | "outputs" | "groups" | "patch";
-const TABS: Tab[] = ["inputs", "outputs", "groups", "patch"];
+type Tab = "inputs" | "outputs" | "groups" | "patch" | "plot";
+const TABS: Tab[] = ["inputs", "outputs", "groups", "patch", "plot"];
 /** 오류 검사 패널에서 누른 칸으로 이동 요청 */
 type FocusReq = { tab: Tab; kind?: string; row: number; col: string; n: number };
 
@@ -105,10 +106,10 @@ export default function ShowView({ id }: { id: string }) {
 
   const exportJson = () => show && downloadText(showFileName(show), showToJson(show));
 
-  // ⌥/Alt+1·2·3: 탭 전환 (그리드 안에서도)
+  // ⌥/Alt+1~5: 탭 전환 (그리드 안에서도)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const m = e.code.match(/^Digit([1-4])$/);
+      const m = e.code.match(/^Digit([1-5])$/);
       if (!m || !e.altKey || e.metaKey || e.ctrlKey || overlay) return;
       e.preventDefault();
       setTab(TABS[Number(m[1]) - 1]);
@@ -258,7 +259,9 @@ export default function ShowView({ id }: { id: string }) {
                 ? `아웃풋 (${show.outputs.length})`
                 : t === "groups"
                   ? `DCA·뮤트 (${show.dcas.length}/${show.muteGroups.length})`
-                  : `패치 (박스 ${show.stageBoxes.length})`;
+                  : t === "patch"
+                    ? `패치 (박스 ${show.stageBoxes.length})`
+                    : "배치도";
           const n = issueCount(t);
           return (
             <button
@@ -325,6 +328,7 @@ export default function ShowView({ id }: { id: string }) {
         {tab === "patch" && (
           <PatchView show={show} apply={doc.apply} undo={doc.undo} redo={doc.redo} issues={allIssues} onMessage={onMessage} focusRequest={req("patch")} />
         )}
+        {tab === "plot" && <StagePlotView show={show} apply={doc.apply} library={lib.library} updateLibrary={lib.update} onMessage={(t) => onMessage(t)} />}
         {lib.error && <p className="mt-2 text-xs text-red-600 whitespace-pre-wrap">내 라이브러리: {lib.error}</p>}
 
         {message && (
@@ -352,7 +356,7 @@ export default function ShowView({ id }: { id: string }) {
         <details className="mt-3 text-xs text-neutral-500">
           <summary className="cursor-pointer">키보드 단축키</summary>
           <ul className="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-2">
-            <li><kbd>⌥/Alt</kbd>+<kbd>1</kbd>~<kbd>4</kbd> 인풋·아웃풋·DCA·뮤트·패치 탭 전환 · 오류 검사 항목을 누르면 그 칸으로 이동</li>
+            <li><kbd>⌥/Alt</kbd>+<kbd>1</kbd>~<kbd>5</kbd> 인풋·아웃풋·DCA·뮤트·패치·배치도 탭 전환 · 오류 검사 항목을 누르면 그 칸으로 이동</li>
             <li><b>Ch·버스 번호 칸 클릭</b> 또는 그 열에서 <kbd>Space</kbd> → 눌러서 입력 (<kbd>↑↓</kbd> <kbd>Enter</kbd>, 글자로 검색)</li>
             <li>아웃풋·DCA 표: 맨 아래 행에서 <kbd>↓</kbd>, 맨 윗행에서 <kbd>↑</kbd>로 이웃 표로 이동 · DCA 멤버 칸에 “1-4, 7”</li>
             <li>M/S·Pre/Post 열: <kbd>Space</kbd>로 바꾸기, <kbd>S</kbd>/<kbd>M</kbd>, <kbd>P</kbd> 입력도 됨</li>

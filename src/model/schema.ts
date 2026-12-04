@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 import { renameLocation, renameStand } from "./legacy";
+import { StagePlotSchema } from "./stagePlotSchema";
 
 /** JSON 파일 포맷 버전. 구조가 바뀌면 올리고 마이그레이션을 추가한다. */
 export const SCHEMA_VERSION = 1;
@@ -183,6 +184,8 @@ const ShowObjectSchema = z.object({
   muteGroups: z.array(MuteGroupSchema),
   inputs: z.array(InputChannelSchema),
   outputs: z.array(OutputBusSchema),
+  /** 배치도 (없으면 아직 만들지 않음 — 예전 Show도 그대로 열린다) */
+  stagePlot: StagePlotSchema.optional(),
 });
 
 /**

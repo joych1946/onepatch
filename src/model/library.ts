@@ -10,6 +10,7 @@ import { z } from "zod";
 import { newId } from "./factory";
 import { renameStand } from "./legacy";
 import { bareModel, norm } from "./text";
+import { VenueSchema } from "./stagePlotSchema";
 import {
   ColorSchema,
   MicrophoneSchema,
@@ -95,6 +96,8 @@ export const LibrarySchema = z.object({
   /** 내가 저장한 템플릿 (기본 제공 템플릿은 model/templates.ts) */
   blockTemplates: z.array(BlockTemplateSchema).default([]),
   showTemplates: z.array(ShowTemplateSchema).default([]),
+  /** 공연장: 도면 + 돌리기·자르기 + 스테이지박스 기본 위치 (배치도에서 다시 고른다) */
+  venues: z.array(VenueSchema).default([]),
 });
 
 export type LibraryMic = z.infer<typeof LibraryMicSchema>;

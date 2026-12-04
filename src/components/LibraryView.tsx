@@ -77,8 +77,8 @@ export default function LibraryView() {
         <button
           className={btn}
           onClick={() => {
-            if (confirm("마이크·소스 목록을 처음 기본값으로 되돌립니다. 보유 수량과 직접 추가·수정한 마이크·소스가 사라집니다(내 템플릿은 남습니다). 계속할까요?"))
-              update((l) => ({ ...createDefaultLibrary(), blockTemplates: l.blockTemplates, showTemplates: l.showTemplates }));
+            if (confirm("마이크·소스 목록을 처음 기본값으로 되돌립니다. 보유 수량과 직접 추가·수정한 마이크·소스가 사라집니다(내 템플릿·공연장은 남습니다). 계속할까요?"))
+              update((l) => ({ ...createDefaultLibrary(), blockTemplates: l.blockTemplates, showTemplates: l.showTemplates, venues: l.venues }));
           }}
         >
           기본값으로 초기화
