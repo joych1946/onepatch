@@ -1,4 +1,4 @@
-/** 앱 안 도움말: "?" 버튼이 가리키는 곳이 매뉴얼 원본에 있는지, 매뉴얼이 모든 탭·출력물을 다루는지 */
+/** 앱 안 도움말: "사용 매뉴얼" 버튼이 가리키는 곳이 매뉴얼 원본에 있는지, 매뉴얼이 모든 탭·출력물을 다루는지 */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";

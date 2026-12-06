@@ -212,7 +212,7 @@ scene("inputs", async () => {
       [el("콘솔 내보내기"), 4],
       [el("크루 공유"), 5],
       [el("버전 저장"), 6],
-      [page.getByRole("link", { name: "도움말" }), 7],
+      [page.getByRole("link", { name: "사용 매뉴얼" }), 7],
     ],
   });
   // 툴바 (여러 행 선택)

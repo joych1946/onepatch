@@ -184,7 +184,7 @@ export default function ShareView({ id }: { id: string }) {
         <Link href={routes.show(id)} className="text-neutral-500 hover:underline">
           ← {show.title} <kbd>Esc</kbd>
         </Link>
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold">크루 공유 <HelpLink topic="share" className="text-sm font-semibold" /></h1>
+        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold">크루 공유 <HelpLink topic="share" /></h1>
         <p className="text-neutral-500">
           크루가 폰으로 최신 인풋리스트를 보는 고정 링크입니다. 로그인 없이 열리고 편집은 안 됩니다. 내용을 고친 뒤 “공유 업데이트”를 누르면 크루는 같은 링크를 새로고침만 하면 됩니다.
         </p>
