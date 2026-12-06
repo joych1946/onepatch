@@ -15,6 +15,7 @@ import GroupsView from "./GroupsView";
 import PatchView from "./PatchView";
 import StagePlotView from "./plot/StagePlotView";
 import IssuesPanel from "./IssuesPanel";
+import HelpLink from "./HelpLink";
 import { SaveNameDialog } from "./TemplateDialogs";
 import { makeShowTemplate } from "@/model/templates";
 import { FIELD_TO_COL, type ColKey } from "@/model/inputColumns";
@@ -248,6 +249,7 @@ export default function ShowView({ id }: { id: string }) {
         <button className={btn} onClick={exportJson}>
           JSON 내보내기
         </button>
+        <HelpLink topic={tab} className="self-center" />
       </header>
 
       <div role="tablist" className="mb-3 flex flex-wrap items-center gap-1 border-b border-neutral-200 dark:border-neutral-800">

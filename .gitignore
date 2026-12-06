@@ -45,3 +45,8 @@ next-env.d.ts
 
 # 크루 공유 로컬 시험 저장소 (ONEPATCH_SHARE_DIR)
 /.shares
+
+# 빌드 때 만드는 앱 안 도움말 (scripts/manual/build-help.mjs, 원본은 docs/manual)
+/public/help
+# 매뉴얼 PDF (npm run manual:pdf)
+/docs/manual/out

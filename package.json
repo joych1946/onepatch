@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/manual/build-help.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/build-sw.mjs",
+    "prebuild": "node scripts/manual/build-help.mjs && node scripts/build-sw.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "manual:capture": "node scripts/manual/capture.mjs",
+    "manual:pdf": "node scripts/manual/build-pdf.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
@@ -30,6 +33,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "fake-indexeddb": "^6.2.8",
+    "playwright-core": "^1.65.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.0"

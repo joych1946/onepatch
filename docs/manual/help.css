@@ -1,0 +1,108 @@
+/* OnePatch 도움말·매뉴얼 PDF 공용 스타일 (scripts/manual/build-help.mjs가 public/help로 복사) */
+:root {
+  --fg: #171717;
+  --mute: #6b7280;
+  --line: #d4d4d8;
+  --accent: #2563eb;
+  --warn: #b45309;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  color: var(--fg);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e5e5e5; --mute: #a3a3a3; --line: #3f3f46; --accent: #60a5fa; --warn: #fbbf24; background: #0a0a0a; }
+  img { background: #fff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 15px; }
+a { color: var(--accent); }
+.bar {
+  position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  padding: 10px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, Canvas 92%, transparent); backdrop-filter: blur(6px);
+  font-size: 14px;
+}
+.bar b { margin-right: auto; }
+main { max-width: 860px; margin: 0 auto; padding: 8px 20px 80px; }
+.cover .title { font-size: 28px; margin: 24px 0 4px; }
+.cover .sub { font-size: 17px; margin: 0 0 8px; }
+.cover .meta { color: var(--mute); font-size: 13px; margin: 2px 0; }
+.toc h2 { font-size: 16px; }
+.toc ol { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 32px; }
+.toc li { break-inside: avoid; }
+.toc li.l1 { font-weight: 600; margin-top: 6px; }
+.toc li.l2 { padding-left: 14px; font-size: 14px; }
+.toc a { display: flex; gap: 8px; text-decoration: none; color: inherit; }
+.toc a:hover .t { text-decoration: underline; }
+.toc .pg { margin-left: auto; color: var(--mute); font-variant-numeric: tabular-nums; }
+h1 { font-size: 24px; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--fg); scroll-margin-top: 56px; }
+h2 { font-size: 19px; margin: 32px 0 8px; scroll-margin-top: 56px; }
+h3 { font-size: 16px; margin: 22px 0 6px; scroll-margin-top: 56px; }
+p, ul, ol { margin: 6px 0; }
+ul, ol { padding-left: 22px; }
+li { margin: 2px 0; }
+kbd {
+  display: inline-block; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+  font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap;
+}
+code { font: 12px ui-monospace, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background: color-mix(in srgb, var(--line) 35%, transparent); }
+figure { margin: 12px 0; width: var(--w, 100%); max-width: 100%; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+figcaption { color: var(--mute); font-size: 12.5px; margin-top: 4px; }
+figure.float { float: right; margin: 0 0 8px 12px; }
+.clear { clear: both; }
+.note { margin: 12px 0; padding: 8px 12px; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); font-size: 14px; }
+.note.warn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.colophon { margin-top: 48px; border-top: 1px solid var(--line); font-size: 13px; }
+.colophon h2 { font-size: 15px; }
+.colophon table { width: auto; }
+.colophon th { width: 6em; }
+@media (max-width: 640px) {
+  main { padding: 4px 12px 60px; }
+  .toc ol { columns: 1; }
+  figure { width: 100% !important; }
+  figure.float { float: none; width: 60% !important; margin: 8px 0; }
+  table { font-size: 13px; display: block; overflow-x: auto; }
+}
+
+/* ───── 인쇄 (매뉴얼 PDF: A4 세로) ───── */
+@page { size: A4 portrait; margin: 14mm 14mm 16mm; }
+@media print {
+  :root { font-size: 10.5pt; background: #fff; color: #000; }
+  body { font-size: 10pt; }
+  .bar { display: none; }
+  main { max-width: none; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  h1 { font-size: 17pt; margin: 0 0 8pt; }
+  h2 { font-size: 13pt; margin: 14pt 0 5pt; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 10pt 0 4pt; break-after: avoid; }
+  table { font-size: 9pt; break-inside: auto; }
+  tr, figure, .note { break-inside: avoid; }
+  th, td { padding: 2pt 5pt; }
+  figure { margin: 6pt 0; }
+  figure img { max-height: 120mm; width: auto; max-width: 100%; }
+  figcaption { font-size: 8.5pt; }
+  kbd { font-size: 8pt; }
+  /* 감독용: 표지·목차·장마다 새 쪽 */
+  body.full .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+  body.full .cover .title { font-size: 30pt; }
+  body.full .cover .sub { font-size: 14pt; }
+  body.full .toc { break-after: page; }
+  body.full .toc ol { columns: 1; }
+  body.full .toc li.l1 { margin-top: 5pt; }
+  body.full article > h1 { break-before: page; }
+  body.full .colophon { break-before: page; margin-top: 0; border-top: 0; }
+  /* 크루용: 2쪽 이내로 촘촘히 */
+  body.crew { font-size: 9.5pt; }
+  body.crew .cover { margin-bottom: 6pt; }
+  body.crew .cover .title { font-size: 18pt; margin: 0; }
+  body.crew .cover .sub { font-size: 11pt; margin: 0; }
+  body.crew h1 { font-size: 14pt; margin-top: 8pt; }
+  body.crew article > h1:nth-of-type(2) { break-before: page; }
+  body.crew .colophon { margin-top: 10pt; padding-top: 4pt; }
+  body.crew .colophon h2 { display: none; }
+  body.crew .colophon table { font-size: 8pt; }
+}

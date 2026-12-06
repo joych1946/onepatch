@@ -147,7 +147,12 @@ export default function CrewView() {
       </header>
 
       <Body payload={p} role={role} onlyChanged={onlyChanged} shareId={id} />
-      <p className="px-4 pt-6 text-center text-xs text-neutral-400">읽기 전용 · OnePatch · 받은 시각 {when(data.fetchedAt)}</p>
+      <p className="px-4 pt-6 text-center text-xs text-neutral-400">
+        읽기 전용 · OnePatch · 받은 시각 {when(data.fetchedAt)} ·{" "}
+        <a href="/help/crew.html" className="underline">
+          보는 법
+        </a>
+      </p>
     </main>
   );
 }

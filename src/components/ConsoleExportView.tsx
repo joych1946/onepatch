@@ -28,6 +28,7 @@ import { deleteConsoleBase, getConsoleBase, putConsoleBase } from "@/storage/con
 import { useShowDoc } from "./useShowDoc";
 import { useLibrary } from "./useLibrary";
 import { ConsoleChanges } from "./Dm7Import";
+import HelpLink from "@/components/HelpLink";
 
 const KEY = (id: string) => `onepatch.dm7.${id}`;
 const BASE_KEY = "dm7";
@@ -224,7 +225,7 @@ export default function ConsoleExportView({ id }: { id: string }) {
         <Link href={routes.show(show.id)} className="text-neutral-500 hover:underline">
           ← {show.title} <kbd>Esc</kbd>
         </Link>
-        <h1 className="mt-1 text-2xl font-bold">콘솔 내보내기 — {profile.name}</h1>
+        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold">콘솔 내보내기 — {profile.name} <HelpLink topic="console" className="text-sm font-semibold" /></h1>
         <p className="text-neutral-500">
           DM Editor에서 저장한 기준 쇼 파일에 인풋 설정·아웃풋 패치·이름만 OnePatch 데이터로 넣습니다. EQ·다이내믹스·씬 등 나머지는 그대로입니다.
         </p>

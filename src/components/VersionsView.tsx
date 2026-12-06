@@ -14,6 +14,7 @@ import { showDocumentTitle } from "@/model/showInfo";
 import { escGoesBack } from "@/lib/download";
 import { routes } from "@/lib/routes";
 import { useShowDoc } from "./useShowDoc";
+import HelpLink from "@/components/HelpLink";
 
 export const CURRENT = "current";
 const PRINT_KEY = "onepatch.print";
@@ -143,7 +144,7 @@ export default function VersionsView({ id }: { id: string }) {
         <Link href={routes.show(id)} className="text-neutral-500 hover:underline">
           ← {show.title} <kbd>Esc</kbd>
         </Link>
-        <h1 className="mt-1 text-2xl font-bold">버전</h1>
+        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold">버전 <HelpLink topic="versions" className="text-sm font-semibold" /></h1>
         <p className="text-neutral-500">“v1 사전 배포”, “v2 리허설 후”처럼 이름을 붙여 지금 상태를 남기고, 두 버전 사이에 바뀐 것을 보거나 바뀐 것만 인쇄합니다. 이 브라우저에만 저장됩니다(전체 백업에 포함).</p>
       </header>
 

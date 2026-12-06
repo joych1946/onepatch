@@ -35,6 +35,7 @@ import { PagedTable, type Orientation, type PagedItem } from "./Paged";
 import { CableLabels, PatchSheets, StripLabels } from "./Docs";
 import { PLOT_PAPER, PlotSheets, type PlotPaper } from "./PlotSheets";
 import { buildPlotView } from "@/model/plotView";
+import HelpLink from "@/components/HelpLink";
 
 type Doc = "inputs" | "outputs" | "patch" | "plot" | "phantom" | "summary" | "cable" | "strip" | "tasks" | "changes";
 const DOCS: { id: Doc; name: string; orientation: Orientation }[] = [
@@ -524,6 +525,7 @@ export default function PrintView({ id }: { id: string }) {
             </button>
           ))}
           <span className="ml-auto" />
+          <HelpLink topic="print" />
           <label className="flex items-center gap-1 text-neutral-500" title="내 라이브러리에 영문 이름이 있는 소스(국악기 등)만 바뀝니다">
             소스명
             <select className={ctl} value={s.sourceLang} onChange={(e) => set({ sourceLang: e.target.value as SourceLang })} aria-label="출력물 소스명 언어">

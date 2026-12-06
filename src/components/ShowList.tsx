@@ -21,6 +21,7 @@ import { useLibrary } from "./useLibrary";
 import ChoiceSheet from "./ChoiceSheet";
 import { NewShowFromDm7 } from "./Dm7Import";
 import { BackupBanner, PersistNotice, RestoreDialog, useBackup, useWelcome, Welcome } from "./DataCare";
+import HelpLink from "./HelpLink";
 import { applyShowInfo, EDIT_TITLE_KEY } from "@/model/showInfo";
 
 type Notice = { kind: "info" | "error"; text: string; details?: string[] };
@@ -221,6 +222,7 @@ export default function ShowList() {
         <button className={btn} onClick={bk.pick} title="전체 백업 파일에서 합치기 또는 덮어쓰기">
           백업 가져오기
         </button>
+        <HelpLink topic="list" />
         {bk.input}
         <input
           ref={fileRef}

@@ -4,15 +4,19 @@
  * - 페이지 이동: 네트워크 먼저, 안 되면 저장본 (?id= 같은 쿼리는 무시하고 같은 페이지)
  * - /_next/static: 저장본 먼저 (파일 이름에 해시가 있어 바뀌지 않음)
  * - 새 버전: 기다리다가 화면의 "새로고침"을 누르면(SKIP_WAITING) 바뀐다
+ * - 도움말(/help): 쪽·스타일·크루 안내 그림은 설치 때, 감독용 매뉴얼 그림은 앱 화면이 CACHE_HELP를 보낼 때
+ *   (크루 화면은 보내지 않는다 — 크루 폰에 매뉴얼 그림 전부를 받지 않게)
  */
 const VERSION = "__VERSION__";
 const PAGES = __PAGES__;
+const HELP_ASSETS = __HELP_ASSETS__;
+const HELP_IMAGES = __HELP_IMAGES__;
 const CACHE = `onepatch-${VERSION}`;
 const STATIC_RE = /\/_next\/static\/[^"'\s\\)<>]+/g;
 
 async function precache() {
   const cache = await caches.open(CACHE);
-  const assets = new Set(["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-icon.png", "/favicon.ico"]);
+  const assets = new Set(["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-icon.png", "/favicon.ico", ...HELP_ASSETS]);
   for (const page of PAGES) {
     const res = await fetch(page, { cache: "no-store", credentials: "same-origin" });
     if (!res.ok) throw new Error(`precache ${page}: ${res.status}`);
@@ -45,8 +49,23 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/** 감독용 매뉴얼 그림: 아직 없는 것만 받는다 */
+async function cacheHelpImages() {
+  const cache = await caches.open(CACHE);
+  for (const url of HELP_IMAGES) {
+    try {
+      if (await cache.match(url)) continue;
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (res.ok) await cache.put(url, res);
+    } catch {
+      /* 오프라인이면 다음에 */
+    }
+  }
+}
+
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
+  if (event.data === "CACHE_HELP") event.waitUntil(cacheHelpImages());
   if (event.data === "VERSION") event.source?.postMessage({ version: VERSION });
 });
 

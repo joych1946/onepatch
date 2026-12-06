@@ -10,6 +10,7 @@ import { createDefaultLibrary } from "@/model/libraryDefaults";
 import { norm } from "@/model/text";
 import { STAND_NAMES } from "@/model/legacy";
 import { useLibrary } from "./useLibrary";
+import HelpLink from "@/components/HelpLink";
 
 type Update = (fn: (l: Library) => Library) => void;
 type Tab = "mics" | "sources" | "templates";
@@ -63,6 +64,7 @@ export default function LibraryView() {
           <h1 className="mt-1 text-2xl font-bold">내 장비·소스</h1>
           <p className="text-neutral-500">모든 Show에서 함께 쓰는 목록입니다. 바꾸면 자동 저장되고, 다음 입력부터 반영됩니다.</p>
         </div>
+        <HelpLink topic="library" />
       </header>
       <div role="tablist" className="mb-4 flex gap-2 border-b border-neutral-200 dark:border-neutral-800">
         {tabBtn("mics", `마이크·DI (${library.microphones.length})`)}

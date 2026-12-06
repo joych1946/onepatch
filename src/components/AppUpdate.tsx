@@ -50,6 +50,9 @@ export default function AppUpdate() {
       reg = r;
       track(r);
     }, () => {});
+    // 감독용 매뉴얼 그림도 오프라인용으로 받아 두게 한다. 크루 화면(/s)은 가볍게 — 부탁하지 않는다.
+    if (location.pathname !== "/s")
+      void navigator.serviceWorker.ready.then((r) => r.active?.postMessage("CACHE_HELP"), () => {});
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
     document.addEventListener("visibilitychange", check);
     const timer = setInterval(check, 30 * 60 * 1000);
